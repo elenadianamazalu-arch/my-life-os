@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7eee9">
+<title>My Life OS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f8f3ef;--card:#fffdfb;--pink:#d9aaa9;--gold:#b99a69;--ink:#514541;--muted:#958780}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:25px 20px 18px;background:#f2e5df}
+header h1{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:0}
+header p{margin:7px 0 0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:18px 15px 100px}
+.card{background:var(--card);border:1px solid #eee3dc;border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 4px 16px #806c5910}
+h2{font-family:Georgia,serif;font-size:23px;font-weight:400;margin:0 0 14px}
+h3{font-size:15px;margin:0 0 9px}
+p.small{font-size:12px;color:var(--muted)}
+input,select,textarea{width:100%;padding:12px;border:1px solid #e8dcd5;border-radius:11px;background:#fff;color:var(--ink);font:inherit;margin:5px 0 11px}
+button{border:0;border-radius:12px;padding:12px 16px;background:var(--pink);color:white;font-weight:600;font-size:14px;cursor:pointer}
+button.secondary{background:#eee5df;color:var(--ink)}
+button.gold{background:var(--gold)}
+button:disabled{opacity:.5}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffdfb;border-top:1px solid #eadfd8;display:flex;justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--muted);padding:8px 5px;font-size:11px;flex:1}
+nav button.active{color:#a87978}
+.view{display:none}.view.active{display:block}
+.item{padding:12px 0;border-bottom:1px solid #f0e8e3;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item:last-child{border:0}
+.item small{display:block;color:var(--muted);margin-top:4px}
+.tag{font-size:11px;color:#9b7770;background:#f6eae7;padding:5px 8px;border-radius:20px}
+#message{padding:10px 12px;border-radius:10px;background:#f5e9e4;font-size:13px;margin:10px 0;display:none}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#f7eee9;border-radius:14px;padding:14px}
+.stat strong{font-family:Georgia,serif;font-size:24px;display:block}
+.stat span{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>My Life OS</h1>
+  <p>My home. My family. My life.</p>
+</header>
+
+<main>
+<div id="message"></div>
+
+<section id="login" class="card">
+  <h2>Welcome home</h2>
+  <p class="small">Conectează-te la contul tău My Life OS.</p>
+  <form id="loginForm">
+    <label>Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label>Parolă</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Sign in</button>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+  <section id="dashboard" class="view active">
+    <div class="card">
+      <h2>Bună! ❤️</h2>
+      <p class="small">Bine ai venit în spațiul tău personal.</p>
+      <div class="grid">
+        <div class="stat"><strong id="taskCount">0</strong><span>Sarcini active</span></div>
+        <div class="stat"><strong id="routineCount">0</strong><span>Rutine personale</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Today</h2>
+      <div id="todayTasks"><p class="small">Se încarcă sarcinile...</p></div>
+    </div>
+    <div class="card">
+      <h3>My Life OS</h3>
+      <p class="small">Organizare pentru familie, casă și timp pentru tine.</p>
+      <button class="gold" onclick="showView('tasks')">Vezi sarcinile</button>
+    </div>
+  </section>
+
+  <section id="tasks" class="view">
+    <div class="card">
+      <h2>My Tasks</h2>
+      <form id="taskForm">
+        <input id="taskTitle" placeholder="Ce ai de făcut?" required>
+        <input id="taskDate" type="datetime-local">
+        <button type="submit">+ Adaugă sarcină</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Lista sarcinilor</h3>
+      <div id="taskList">Se încarcă...</div>
+    </div>
+  </section>
+
+  <section id="beauty" class="view">
+    <div class="card">
+      <h2>Beauty & Self-Care</h2>
+      <p class="small">Un pic de timp pentru tine, în fiecare zi.</p>
+      <div class="grid">
+        <div class="stat"><strong>♡</strong><span>Skincare</span></div>
+        <div class="stat"><strong>✧</strong><span>Body care</span></div>
+        <div class="stat"><strong>♡</strong><span>Hair & Nails</span></div>
+        <div class="stat"><strong>✧</strong><span>Fitness</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Adaugă o programare</h3>
+      <form id="appointmentForm">
+        <select id="appointmentCategory">
+          <option value="nails">Unghii</option>
+          <option value="hair">Păr</option>
+          <option value="beauty">Beauty</option>
+          <option value="other">Altă programare</option>
+        </select>
+        <input id="appointmentTitle" placeholder="Ex. Manichiură" required>
+        <input id="appointmentDate" type="datetime-local">
+        <input id="appointmentLocation" placeholder="Salon / locație">
+        <input id="appointmentCost" type="number" step="0.01" placeholder="Cost (£)">
+        <button type="submit">Salvează programarea</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Programările mele</h3>
+      <div id="appointmentList">Se încarcă...</div>
+    </div>
+    <div class="card">
+      <h3>Rutinele mele</h3>
+      <div id="routineList">Se încarcă...</div>
+      <form id="routineForm">
+        <input id="routineTitle" placeholder="Adaugă o rutină nouă" required>
+        <select id="routineCategory">
+          <option value="skincare">Skincare</option>
+          <option value="bodycare">Body care</option>
+          <option value="haircare">Hair care</option>
+          <option value="fitness">Fitness</option>
+          <option value="beauty">Beauty</option>
+        </select>
+        <select id="routineFrequency">
+          <option value="daily">Zilnic</option>
+          <option value="weekly">Săptămânal</option>
+          <option value="monthly">Lunar</option>
+        </select>
+        <button type="submit">+ Adaugă rutină</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="cycle" class="view">
+    <div class="card">
+      <h2>Menstrual Calendar</h2>
+      <p class="small">Jurnal privat al ciclului menstrual. Înregistrările sunt asociate contului tău.</p>
+      <form id="cycleForm">
+        <label>Prima zi a menstruației</label>
+        <input id="periodStart" type="date" required>
+        <label>Ultima zi (opțional)</label>
+        <input id="periodEnd" type="date">
+        <label>Flux</label>
+        <select id="periodFlow">
+          <option value="">Neselectat</option>
+          <option value="light">Ușor</option>
+          <option value="medium">Mediu</option>
+          <option value="heavy">Abundent</option>
+        </select>
+        <textarea id="periodNotes" placeholder="Simptome și observații"></textarea>
+        <button type="submit">Salvează în jurnal</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Istoricul meu</h3>
+      <div id="cycleList">Se încarcă...</div>
+    </div>
+  </section>
+
+  <section id="account" class="view">
+    <div class="card">
+      <h2>My Account</h2>
+      <p id="accountEmail" class="small"></p>
+      <p id="householdName" class="small"></p>
+      <button class="secondary" id="logout">Deconectare</button>
+    </div>
+  </section>
+</div>
+</main>
+
+<nav id="nav" class="hidden">
+  <button class="active" data-view="dashboard">⌂<br>Acasă</button>
+  <button data-view="tasks">✓<br>Sarcini</button>
+  <button data-view="beauty">♡<br>Beauty</button>
+  <button data-view="cycle">◷<br>Ciclu</button>
+  <button data-view="account">☼<br>Cont</button>
+</nav>
+
+<script>
+const SUPABASE_URL = 'https://jegaaadeldfpucljupni.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_29N2YCCkCKuXzAu7MJHlEA_6OygJjLx';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let householdId = null;
+let routines = [];
+
+function message(text) {
+  const box = document.getElementById('message');
+  box.textContent = text;
+  box.style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(()=>box.style.display='none',6000);
+}
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+  if(id==='tasks') loadTasks();
+  if(id==='beauty') loadBeauty();
+  if(id==='cycle') loadCycles();
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+
+async function startApp(user) {
+  currentUser = user;
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('nav').classList.remove('hidden');
+  document.getElementById('accountEmail').textContent = user.email || '';
+
+  const {data:member,error} = await db.from('household_members')
+    .select('household_id, role')
+    .eq('user_id',user.id)
+    .limit(1)
+    .maybeSingle();
+
+  if(error) { message('Nu pot încărca gospodăria: '+error.message); return; }
+  if(!member) { message('Contul nu este încă asociat unei gospodării.'); return; }
+
+  householdId = member.household_id;
+  document.getElementById('householdName').textContent = 'Familie conectată • '+member.role;
+  await Promise.all([loadTasks(),loadBeauty(),loadCycles()]);
+}
+
+async function loadTasks() {
+  if(!householdId) return;
+  const {data,error} = await db.from('tasks').select('*')
+    .eq('household_id',householdId).order('created_at',{ascending:false}).limit(50);
+  if(error) { document.getElementById('taskList').textContent='Eroare: '+error.message; return; }
+  const rows=data||[];
+  const active=rows.filter(x=>!x.is_done);
+  document.getElementById('taskCount').textContent=active.length;
+  document.getElementById('todayTasks').replaceChildren();
+  if(!active.length) document.getElementById('todayTasks').textContent='Nu ai sarcini active.';
+  active.slice(0,5).forEach(x=>document.getElementById('todayTasks').append(makeTaskItem(x)));
+  document.getElementById('taskList').replaceChildren();
+  if(!rows.length) document.getElementById('taskList').textContent='Nu ai sarcini încă.';
+  rows.forEach(x=>document.getElementById('taskList').append(makeTaskItem(x)));
+}
+function makeTaskItem(task) {
+  const div=document.createElement('div'); div.className='item';
+  const left=document.createElement('div');
+  const title=document.createElement('strong'); title.textContent=task.title;
+  if(task.is_done) title.style.textDecoration='line-through';
+  left.append(title);
+  if(task.due_at){const small=document.createElement('small');small.textContent=new Date(task.due_at).toLocaleString('ro-RO');left.append(small);}
+  const btn=document.createElement('button');btn.className='secondary';btn.textContent=task.is_done?'Refă':'Gata';
+  btn.addEventListener('click',async()=>{
+    const {error}=await db.from('tasks').update({is_done:!task.is_done}).eq('id',task.id);
+    if(error) message(error.message); else loadTasks();
+  });
+  div.append(left,btn); return div;
+}
+
+document.getElementById('taskForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const title=document.getElementById('taskTitle').value.trim();
+  const date=document.getElementById('taskDate').value;
+  const {error}=await db.from('tasks').insert({
+    household_id:householdId,title,created_by:currentUser.id,
+    visibility:'shared',due_at:date?new Date(date).toISOString():null
+  });
+  if(error) message('Nu am putut salva sarcina: '+error.message);
+  else {e.target.reset();message('Sarcina a fost adăugată.');loadTasks();}
+});
+
+async function loadBeauty() {
+  if(!currentUser) return;
+  const [a,r]=await Promise.all([
+    db.from('beauty_appointments').select('*').eq('user_id',currentUser.id).order('appointment_date',{ascending:true}),
+    db.from('self_care_routines').select('*').eq('user_id',currentUser.id).eq('is_active',true).order('created_at')
+  ]);
+  const al=document.getElementById('appointmentList');al.replaceChildren();
+  if(a.error) al.textContent='Programări: '+a.error.message;
+  else if(!a.data.length) al.textContent='Nu ai programări adăugate.';
+  else a.data.forEach(x=>{
+    const d=document.createElement('div');d.className='item';
+    const t=document.createElement('div');const b=document.createElement('strong');b.textContent=x.title;t.append(b);
+    const s=document.createElement('small');s.textContent=[x.appointment_date?new Date(x.appointment_date).toLocaleString('ro-RO'):'Fără dată',x.location||'',x.cost!=null?x.cost+' £':''].filter(Boolean).join(' • ');t.append(s);
+    const tag=document.createElement('span');tag.className='tag';tag.textContent=x.category;d.append(t,tag);al.append(d);
+  });
+  routines=r.data||[];
+  const rl=document.getElementById('routineList');rl.replaceChildren();
+  if(r.error) rl.textContent='Rutine: '+r.error.message;
+  else if(!routines.length) rl.textContent='Nu ai rutine active.';
+  else routines.forEach(x=>{
+    const d=document.createElement('div');d.className='item';
+    const t=document.createElement('div');const b=document.createElement('strong');b.textContent=x.title;t.append(b);
+    const s=document.createElement('small');s.textContent=x.category+' • '+x.frequency;t.append(s);
+    const btn=document.createElement('button');btn.textContent='✓';btn.addEventListener('click',()=>logRoutine(x.id));
+    d.append(t,btn);rl.append(d);
+  });
+  document.getElementById('routineCount').textContent=routines.length;
+}
+async function logRoutine(id) {
+  const {error}=await db.from('self_care_logs').insert({routine_id:id,user_id:currentUser.id});
+  if(error) message('Nu am putut salva rutina: '+error.message);
+  else message('Rutina a fost bifată! ❤️');
+}
+document.getElementById('appointmentForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const date=document.getElementById('appointmentDate').value;
+  const cost=document.getElementById('appointmentCost').value;
+  const {error}=await db.from('beauty_appointments').insert({
+    household_id:householdId,user_id:currentUser.id,
+    category:document.getElementById('appointmentCategory').value,
+    title:document.getElementById('appointmentTitle').value.trim(),
+    appointment_date:date?new Date(date).toISOString():null,
+    location:document.getElementById('appointmentLocation').value.trim()||null,
+    cost:cost?Number(cost):null
+  });
+  if(error) message('Programarea nu s-a salvat: '+error.message);
+  else {e.target.reset();message('Programarea a fost salvată!');loadBeauty();}
+});
+document.getElementById('routineForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const {error}=await db.from('self_care_routines').insert({
+    household_id:householdId,user_id:currentUser.id,
+    title:document.getElementById('routineTitle').value.trim(),
+    category:document.getElementById('routineCategory').value,
+    frequency:document.getElementById('routineFrequency').value
+  });
+  if(error) message('Rutina nu s-a salvat: '+error.message);
+  else {e.target.reset();message('Rutina a fost adăugată!');loadBeauty();}
+});
+
+async function loadCycles() {
+  if(!currentUser) return;
+  const {data,error}=await db.from('menstrual_cycles').select('*')
+    .eq('user_id',currentUser.id).order('period_start',{ascending:false});
+  const list=document.getElementById('cycleList');list.replaceChildren();
+  if(error){list.textContent='Eroare: '+error.message;return;}
+  if(!data.length){list.textContent='Nu ai înregistrări încă.';return;}
+  data.forEach(x=>{
+    const d=document.createElement('div');d.className='item';
+    const t=document.createElement('div');const b=document.createElement('strong');b.textContent=x.period_start;t.append(b);
+    const s=document.createElement('small');s.textContent=[x.period_end?'Până la '+x.period_end:'',x.flow||'',x.notes||''].filter(Boolean).join(' • ');t.append(s);d.append(t);list.append(d);
+  });
+}
+document.getElementById('cycleForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const end=document.getElementById('periodEnd').value;
+  const {error}=await db.from('menstrual_cycles').insert({
+    user_id:currentUser.id,
+    period_start:document.getElementById('periodStart').value,
+    period_end:end||null,
+    flow:document.getElementById('periodFlow').value||null,
+    notes:document.getElementById('periodNotes').value.trim()||null
+  });
+  if(error) message('Înregistrarea nu s-a salvat: '+error.message);
+  else {e.target.reset();message('Înregistrare salvată privat.');loadCycles();}
+});
+
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=e.target.querySelector('button');button.disabled=true;
+  const {data,error}=await db.auth.signInWithPassword({
+    email:document.getElementById('email').value.trim(),
+    password:document.getElementById('password').value
+  });
+  button.disabled=false;
+  if(error) message('Autentificare nereușită: '+error.message);
+  else await startApp(data.user);
+});
+document.getElementById('logout').addEventListener('click',async()=>{
+  await db.auth.signOut();location.reload();
+});
+(async()=>{
+  const {data}=await db.auth.getSession();
+  if(data.session) await startApp(data.session.user);
+})();
+</script>
+</body>
+</html>
